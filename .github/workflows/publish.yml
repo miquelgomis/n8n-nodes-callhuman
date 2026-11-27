@@ -1,0 +1,47 @@
+# Publishes n8n-nodes-callhuman to npm with a provenance statement on every version tag (e.g. 0.2.2).
+# n8n requires community nodes submitted for verification to be published from GitHub Actions with
+# npm provenance (since May 1 2026). Based on n8n-io/n8n-nodes-starter's publish.yml.
+#
+# One-time setup (Option A, recommended): npmjs.com → n8n-nodes-callhuman → Settings → Publish access →
+# Trusted Publishers → Add → GitHub Actions: owner "miquelgomis", repository "n8n-nodes-callhuman",
+# workflow "publish.yml". Option B: an npm granular token as the NPM_TOKEN repository secret.
+#
+# This repository is a public mirror of packages/n8n-nodes-callhuman in the (private) CallHuman monorepo.
+
+name: Publish
+
+on:
+  push:
+    tags:
+      - '*.*.*'
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # npm provenance (OIDC)
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 'lts/*'
+          registry-url: 'https://registry.npmjs.org'
+          cache: 'npm'
+
+      - name: Tag matches package version
+        run: test "$(node -p 'require("./package.json").version')" = "${GITHUB_REF_NAME}"
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+      - name: Publish with provenance
+        run: |
+          [ -n "$NPM_TOKEN" ] && npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
+          npm publish --access public --provenance
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

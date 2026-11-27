@@ -1,0 +1,61 @@
+{
+  "name": "n8n-nodes-callhuman",
+  "version": "0.2.2",
+  "description": "n8n node for CallHuman: call a person, read a message and continue down the branch of the option they choose (keypress or voice).",
+  "license": "MIT",
+  "scripts": {
+    "build": "tsc && node scripts/copy-icons.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "prepublishOnly": "pnpm build && vitest run",
+    "templates": "node scripts/templates.mjs"
+  },
+  "devDependencies": {
+    "@n8n/eslint-plugin-community-nodes": "^0.42.0",
+    "@n8n/node-cli": "^0.58.7",
+    "eslint": "9.29.0",
+    "n8n-workflow": "2.49.4",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.1"
+  },
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "callhuman",
+    "phone call",
+    "voice",
+    "ivr",
+    "approval",
+    "otp"
+  ],
+  "homepage": "https://www.callhuman.es/docs/n8n",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/miquelgomis/n8n-nodes-callhuman.git"
+  },
+  "author": {
+    "name": "CallHuman",
+    "email": "hello@callhuman.es"
+  },
+  "files": [
+    "dist",
+    "templates"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/CallHumanApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/CallHuman/CallHuman.node.js"
+    ]
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  },
+  "bugs": {
+    "url": "https://github.com/miquelgomis/n8n-nodes-callhuman/issues"
+  }
+}
