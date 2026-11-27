@@ -8,7 +8,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "prepublishOnly": "pnpm build && vitest run",
+    "prepublishOnly": "npm run build && vitest run",
     "templates": "node scripts/templates.mjs"
   },
   "devDependencies": {
