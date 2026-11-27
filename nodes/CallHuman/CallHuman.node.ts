@@ -67,14 +67,14 @@ const reply: INodeProperties = {
 
 /** Sub-options make this option a submenu (one level only). Your plan caps the answers per call. */
 const subOptions = (values: INodeProperties[]): INodeProperties => ({
-  displayName: "Sub-options",
+  displayName: "Sub-Options",
   name: "subOptions",
   type: "fixedCollection",
   typeOptions: { multipleValues: true, sortable: true },
   placeholder: "Add Sub-option",
   default: {},
   description: "Turn this option into a submenu. Pressing 0 or saying “back” returns to the previous menu.",
-  options: [{ name: "option", displayName: "Sub-option", values }],
+  options: [{ name: "option", displayName: "Sub-Option", values }],
 });
 
 export class CallHuman implements INodeType {

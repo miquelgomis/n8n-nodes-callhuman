@@ -1,5 +1,6 @@
+import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
-import { answerIds, configuredOutputs, type NodeParameters, outputIndex, toApiOptions } from "./menu";
+import { answerIds, configuredOutputs, type NodeParameters, outputIndex, toApiOptions } from "../nodes/CallHuman/menu";
 
 const booking: NodeParameters = {
   options: {
@@ -31,7 +32,8 @@ describe("CallHuman node menu", () => {
   });
 
   it("works as a serialized expression (no outer references)", () => {
-    const fn = new Function(`return (${configuredOutputs.toString()})`)() as typeof configuredOutputs;
+    // n8n evaluates this function from its source text in a fresh context: it must not reference anything outside it.
+    const fn = runInNewContext(`(${configuredOutputs.toString()})`) as typeof configuredOutputs;
     expect(fn(booking)).toHaveLength(5);
     expect(fn({ operation: "cancelCall" })).toHaveLength(1);
   });
