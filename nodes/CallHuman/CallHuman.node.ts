@@ -197,6 +197,18 @@ export class CallHuman implements INodeType {
             description: "How the person answers this call. Project Default uses your project Settings.",
           },
           {
+            displayName: "Caller ID",
+            name: "callerId",
+            type: "options",
+            options: [
+              { name: "Project Default", value: "", description: "The caller ID setting of your project (shows the number unless you changed it)" },
+              { name: "Show the Number", value: "show", description: "Recommended: people see who is calling and can call back" },
+              { name: "Hide the Number", value: "hide", description: "The call shows as private; many people don't answer those" },
+            ],
+            default: "",
+            description: "Whether the person sees the number the call comes from",
+          },
+          {
             displayName: "Metadata",
             name: "metadata",
             type: "json",
@@ -322,6 +334,7 @@ export class CallHuman implements INodeType {
 
     const extra = this.getNodeParameter("additionalFields", 0, {}) as {
       answerMode?: string;
+      callerId?: string;
       voice?: string;
       answerSeconds?: number;
       retries?: number;
@@ -356,6 +369,7 @@ export class CallHuman implements INodeType {
     };
     if (options.length) body.options = options;
     if (extra.voice) body.voice = extra.voice;
+    if (extra.callerId) body.hide_caller_id = extra.callerId === "hide";
     if (extra.answerMode && options.length) body.answer_mode = extra.answerMode;
     if (extra.answerSeconds !== undefined) body.answer_seconds = extra.answerSeconds;
     if (extra.retries !== undefined) body.retries = extra.retries;
