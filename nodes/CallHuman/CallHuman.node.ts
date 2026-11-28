@@ -184,6 +184,19 @@ export class CallHuman implements INodeType {
         displayOptions: { show: { operation: ["callAndWait"] } },
         options: [
           {
+            displayName: "Answer Mode",
+            name: "answerMode",
+            type: "options",
+            options: [
+              { name: "Project Default", value: "", description: "The answer mode set in your project Settings" },
+              { name: "Keypad Only", value: "keypad", description: "“Confirm, press 1”" },
+              { name: "Keypad and Voice", value: "keypad_voice", description: "“Press 1 or say Confirm”" },
+              { name: "Voice Only", value: "voice", description: "“Say Confirm”" },
+            ],
+            default: "",
+            description: "How the person answers this call. Project Default uses your project Settings.",
+          },
+          {
             displayName: "Metadata",
             name: "metadata",
             type: "json",
@@ -308,6 +321,7 @@ export class CallHuman implements INodeType {
     }
 
     const extra = this.getNodeParameter("additionalFields", 0, {}) as {
+      answerMode?: string;
       voice?: string;
       answerSeconds?: number;
       retries?: number;
@@ -342,6 +356,7 @@ export class CallHuman implements INodeType {
     };
     if (options.length) body.options = options;
     if (extra.voice) body.voice = extra.voice;
+    if (extra.answerMode && options.length) body.answer_mode = extra.answerMode;
     if (extra.answerSeconds !== undefined) body.answer_seconds = extra.answerSeconds;
     if (extra.retries !== undefined) body.retries = extra.retries;
     if (extra.retryDelaySeconds !== undefined) body.retry_delay_seconds = extra.retryDelaySeconds;
