@@ -1,6 +1,6 @@
 # n8n-nodes-callhuman
 
-Call a person from an n8n workflow, read them a message, and **continue down a different branch for each answer**. They answer by pressing a key or in their own words (“yes, we’ll be there, don’t cancel it” → Confirm).
+Call a person from an n8n workflow, read them a message, and **continue down a different branch for each answer**. They answer by pressing a key or, in the voice answer modes, in their own words (“yes, we’ll be there, don’t cancel it” → Confirm).
 
 ![A workflow with the CallHuman node: one output per option, plus No answer](https://www.callhuman.es/docs/n8n/workflow.webp)
 
@@ -33,8 +33,8 @@ You need an active CallHuman plan and a phone number to place calls.
 | **Phone Number** | International E.164 format, e.g. `+34600111222` (30 supported countries across Europe, the US, and Canada; see [Phone numbers & supported countries](https://www.callhuman.es/docs/phone-numbers)). Usually mapped from a previous node. |
 | **Message** | What we read when they answer. Wrap sensitive values like OTP codes or PINs in `[[...]]` (e.g. `Your code is [[4 8 2 9]]`) to speak them aloud while hiding them from CallHuman’s logs — see [Redacting sensitive data](https://www.callhuman.es/docs/redacting-sensitive-data). |
 | **Language** | 19 spoken languages & regional accents across Europe and the Americas (English US/UK, Spanish Spain/LatAm, French France/Canada, Portuguese Portugal/Brazil, German, Italian, Dutch, Polish, Swedish, Danish, Norwegian, Finnish, Catalan, Czech, Turkish). |
-| **Options** | One per answer: a **Label** (“Press 1 or say Confirm”), an optional **ID** (returned as `option_id`) and an optional **Reply** said back before hanging up. An option can have **Sub-options** to open a submenu (one level; 0 or “back” returns). Your plan sets how many answers a call can offer. |
-| **Additional Fields** | **Retries** (0–5) and **Retry Delay** (60–3600 s) if nobody answers, it’s busy or voicemail; **Metadata** returned with the result. |
+| **Options** | One per answer: a **Label** (read as “Confirm, press 1”, “Press 1 or say Confirm” or “Say Confirm”, depending on the answer mode), an optional **ID** (returned as `option_id`) and an optional **Reply** said back before hanging up. An option can have **Sub-options** to open a submenu (one level; 0, or saying “back” in the voice modes, returns). Your plan sets how many answers a call can offer. |
+| **Additional Fields** | **Answer Mode** (keypad only, keypad and voice, or voice only; *Project Default* uses your Settings), **Voice** (from `GET /v1/voices`), **Time to Answer** (5–10 s), **Retries** (0–5) and **Retry Delay** (60–3600 s) if nobody answers, it’s busy or voicemail; **Metadata** returned with the result. |
 
 **Outputs:** one per answer, named by its label (answers inside a submenu too), plus **No answer** (not answered, voicemail, failed, or answered without choosing). Without options it’s a one-way message (e.g. a code) with **Done** and **No answer**.
 

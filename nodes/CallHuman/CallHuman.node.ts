@@ -243,7 +243,7 @@ export class CallHuman implements INodeType {
 
   methods = {
     loadOptions: {
-      /** The voice catalog from GET /v1/voices (public), with the project's default first. */
+      /** The voice catalog from GET /v1/voices (public), after a "Project Default" option. */
       async getVoices(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
         const credentials = await this.getCredentials("callHumanApi");
         const baseUrl = String(credentials.baseUrl ?? "https://api.callhuman.es").replace(/\/$/, "");
