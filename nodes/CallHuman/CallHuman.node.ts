@@ -44,7 +44,7 @@ const label: INodeProperties = {
   default: "",
   required: true,
   placeholder: "e.g. Confirm",
-  description: 'What is offered: read as "Confirm, press 1". If the project has voice answers on (Settings), "Press 1 or say Confirm", and people can also answer in their own words.',
+  description: 'What is offered: read as "Confirm, press 1", "Press 1 or say Confirm" or "Say Confirm", depending on the answer mode set in the project Settings. With voice, people can answer in their own words.',
 };
 
 const answerId: INodeProperties = {

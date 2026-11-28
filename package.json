@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-callhuman",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "n8n node for CallHuman: call a person, read a message and continue down the branch of the option they choose (keypress or voice).",
   "license": "MIT",
   "scripts": {
