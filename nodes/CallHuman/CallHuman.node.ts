@@ -2,8 +2,10 @@ import {
   type IDataObject,
   type IExecuteFunctions,
   type IHttpRequestMethods,
+  type ILoadOptionsFunctions,
   type INodeExecutionData,
   type INodeProperties,
+  type INodePropertyOptions,
   type INodeType,
   type INodeTypeDescription,
   type IWebhookFunctions,
@@ -182,6 +184,13 @@ export class CallHuman implements INodeType {
         displayOptions: { show: { operation: ["callAndWait"] } },
         options: [
           {
+            displayName: "Metadata",
+            name: "metadata",
+            type: "json",
+            default: "{}",
+            description: "Any JSON object (max 4 KB) returned unchanged in the result, e.g. your booking ID",
+          },
+          {
             displayName: "Retries",
             name: "retries",
             type: "number",
@@ -198,15 +207,43 @@ export class CallHuman implements INodeType {
             description: "Wait between the end of one attempt and the next",
           },
           {
-            displayName: "Metadata",
-            name: "metadata",
-            type: "json",
-            default: "{}",
-            description: "Any JSON object (max 4 KB) returned unchanged in the result, e.g. your booking ID",
+            displayName: "Time to Answer (Seconds)",
+            name: "answerSeconds",
+            type: "number",
+            typeOptions: { minValue: 5, maxValue: 10 },
+            default: 10,
+            description: "How long the person has to answer after the options are read (5–10). Leave it out to use your project's setting.",
+          },
+          {
+            displayName: "Voice Name or ID",
+            name: "voice",
+            type: "options",
+            typeOptions: { loadOptionsMethod: "getVoices" },
+            default: "",
+            description:
+              'The voice the call is read with; every voice speaks all languages. Leave Project Default to use the one in your project Settings. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
           },
         ],
       },
     ],
+  };
+
+  methods = {
+    loadOptions: {
+      /** The voice catalog from GET /v1/voices (public), with the project's default first. */
+      async getVoices(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+        const credentials = await this.getCredentials("callHumanApi");
+        const baseUrl = String(credentials.baseUrl ?? "https://api.callhuman.es").replace(/\/$/, "");
+        const res = (await this.helpers.httpRequestWithAuthentication.call(this, "callHumanApi", { method: "GET", url: `${baseUrl}/v1/voices`, json: true })) as {
+          voices: { id: string; name: string; gender: string | null; description: string }[];
+        };
+        const gender = (g: string | null) => (g === "female" ? " (Female)" : g === "male" ? " (Male)" : "");
+        return [
+          { name: "Project Default", value: "", description: "The voice set in your project Settings" },
+          ...res.voices.map((v) => ({ name: `${v.name}${gender(v.gender)}`, value: v.id, description: v.description })),
+        ];
+      },
+    },
   };
 
   // The resume webhook lives only while one execution waits, and n8n creates and removes it
@@ -270,7 +307,13 @@ export class CallHuman implements INodeType {
       throw new NodeOperationError(this.getNode(), (error as Error).message);
     }
 
-    const extra = this.getNodeParameter("additionalFields", 0, {}) as { retries?: number; retryDelaySeconds?: number; metadata?: string | IDataObject };
+    const extra = this.getNodeParameter("additionalFields", 0, {}) as {
+      voice?: string;
+      answerSeconds?: number;
+      retries?: number;
+      retryDelaySeconds?: number;
+      metadata?: string | IDataObject;
+    };
     let metadata: IDataObject = {};
     if (extra.metadata) {
       try {
@@ -298,6 +341,8 @@ export class CallHuman implements INodeType {
       metadata,
     };
     if (options.length) body.options = options;
+    if (extra.voice) body.voice = extra.voice;
+    if (extra.answerSeconds !== undefined) body.answer_seconds = extra.answerSeconds;
     if (extra.retries !== undefined) body.retries = extra.retries;
     if (extra.retryDelaySeconds !== undefined) body.retry_delay_seconds = extra.retryDelaySeconds;
 
