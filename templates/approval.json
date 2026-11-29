@@ -2,36 +2,70 @@
   "name": "CallHuman · Approve by phone",
   "nodes": [
     {
-      "id": "b3f6b4ce-3626-496c-aa2f-cd35991151f5",
-      "name": "Approval needed",
+      "id": "6e23c5bf-061c-43e1-a9a7-d3e48ebe4610",
+      "name": "Invoice received",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
         0,
         0
       ],
-      "webhookId": "aac38859-fb2b-4197-ac81-5760234fde4c",
+      "webhookId": "a04f92ee-98c8-4970-a700-d0d519acde1f",
       "parameters": {
         "httpMethod": "POST",
-        "path": "approval",
+        "path": "invoice-received",
         "options": {}
       }
     },
     {
-      "id": "565ad624-5735-4c98-a471-f8106194cd55",
+      "id": "4c5925bf-6d31-47b7-a79d-692328b29980",
+      "name": "Over 1,000?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "469ee676-3cff-48eb-ad57-21848c8ba2b0",
+              "leftValue": "={{ $json.body.amount }}",
+              "rightValue": 1000,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "b3f6b4ce-3626-496c-aa2f-cd35991151f5",
       "name": "Ask for approval",
       "type": "n8n-nodes-callhuman.callHuman",
       "typeVersion": 1,
       "position": [
-        320,
-        0
+        500,
+        -120
       ],
-      "webhookId": "a82878cd-e37c-474e-ad90-361b9e678dea",
+      "webhookId": "51cbfcfe-9554-462d-a385-c58a18a6ba0a",
       "parameters": {
         "operation": "callAndWait",
-        "phone": "={{ $json.body.phone }}",
-        "message": "=Hi, this is Finance. A payment of {{ $json.body.amount }} euros to {{ $json.body.vendor }} is waiting for your approval.",
         "language": "en",
+        "phone": "={{ $json.body.approver_phone }}",
+        "message": "=Hi, this is Finance. A payment of {{ $json.body.amount }} euros to {{ $json.body.vendor }} for {{ $json.body.description }} is waiting for your approval.",
         "options": {
           "option": [
             {
@@ -42,67 +76,226 @@
             {
               "label": "Reject",
               "id": "reject",
-              "reply": "Rejected. We'll let the team know."
+              "reply": "Rejected. We'll let the requester know."
             }
           ]
+        },
+        "additionalFields": {
+          "metadata": "={{ JSON.stringify({ invoice_id: $json.body.invoice_id }) }}"
         }
       }
     },
     {
-      "id": "465143b8-1858-4dcd-aa30-d6d357d26edc",
-      "name": "Pay the invoice",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
+      "id": "aac38859-fb2b-4197-ac81-5760234fde4c",
+      "name": "Log who approved",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
       "position": [
-        700,
-        -180
+        880,
+        -300
       ],
-      "parameters": {}
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "invoice_id": "={{ $('Invoice received').item.json.body.invoice_id }}",
+            "decision": "={{ $json.option_label }}",
+            "answered_by": "={{ $json.to }}",
+            "answer_method": "={{ $json.answer_method }}",
+            "at": "={{ $json.completed_at }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "invoice_id",
+              "displayName": "invoice_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "decision",
+              "displayName": "decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "answered_by",
+              "displayName": "answered_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "answer_method",
+              "displayName": "answer_method",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "at",
+              "displayName": "at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "565ad624-5735-4c98-a471-f8106194cd55",
+      "name": "Pay the invoice",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1140,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://payments.example.com/invoices/{{ $('Invoice received').item.json.body.invoice_id }}/pay",
+        "options": {}
+      }
+    },
+    {
+      "id": "a82878cd-e37c-474e-ad90-361b9e678dea",
+      "name": "Tell the requester",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        880,
+        -120
+      ],
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#finance",
+          "mode": "name"
+        },
+        "text": "=Invoice {{ $('Invoice received').item.json.body.invoice_id }} ({{ $('Invoice received').item.json.body.amount }} € to {{ $('Invoice received').item.json.body.vendor }}) was rejected by phone.",
+        "otherOptions": {}
+      }
+    },
+    {
+      "id": "465143b8-1858-4dcd-aa30-d6d357d26edc",
+      "name": "Mark as expired",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        880,
+        60
+      ],
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "invoice_id": "={{ $('Invoice received').item.json.body.invoice_id }}",
+            "status": "Expired: not approved"
+          },
+          "matchingColumns": [
+            "invoice_id"
+          ],
+          "schema": [
+            {
+              "id": "invoice_id",
+              "displayName": "invoice_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      }
     },
     {
       "id": "4d4a814e-a392-4896-a240-d022edd67f99",
-      "name": "Notify the requester",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
-      "position": [
-        700,
-        0
-      ],
-      "parameters": {}
-    },
-    {
-      "id": "da5fd41b-fcd1-4dfb-aa6f-95eaa4d2beab",
-      "name": "Escalate by email",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
-      "position": [
-        700,
-        180
-      ],
-      "parameters": {}
-    },
-    {
-      "id": "b77b57de-48f8-4dc6-a999-5808497d5231",
       "name": "How it works",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         -40,
-        -420
+        -480
       ],
       "parameters": {
-        "width": 520,
-        "height": 260,
-        "content": "## Approve by phone\nPOST `{ \"phone\": \"+34600111222\", \"amount\": \"4,800\", \"vendor\": \"Acme\" }`.\n\nThe approver says \"yes, go ahead\" or presses 1. Use it after a Slack or email request nobody answered."
+        "width": 560,
+        "height": 300,
+        "content": "## Approve by phone\nPOST `{ \"invoice_id\": \"inv_381\", \"amount\": 4200, \"vendor\": \"Acme Supplies\", \"description\": \"office furniture\", \"approver_phone\": \"+34600111222\" }`.\n\nUp to 1,000 € it pays straight away. Above that, the approver hears the amount and the vendor and answers by keypress or voice. Who approved, how and when goes to the sheet. With no answer the invoice expires and is never paid: run it again to ask again."
       }
     }
   ],
   "connections": {
-    "Approval needed": {
+    "Invoice received": {
+      "main": [
+        [
+          {
+            "node": "Over 1,000?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Over 1,000?": {
       "main": [
         [
           {
             "node": "Ask for approval",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pay the invoice",
             "type": "main",
             "index": 0
           }
@@ -113,21 +306,32 @@
       "main": [
         [
           {
+            "node": "Log who approved",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tell the requester",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark as expired",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log who approved": {
+      "main": [
+        [
+          {
             "node": "Pay the invoice",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Notify the requester",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Escalate by email",
             "type": "main",
             "index": 0
           }

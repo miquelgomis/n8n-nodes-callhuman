@@ -2,36 +2,36 @@
   "name": "CallHuman · Reconfirm a booking",
   "nodes": [
     {
-      "id": "6652e634-4c55-4d03-a3c5-9001ded77b63",
-      "name": "New booking",
+      "id": "cb7976cf-7e8a-49e4-a0d4-da23ea693920",
+      "name": "Booking reminder",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
         0,
         0
       ],
-      "webhookId": "cb7976cf-7e8a-49e4-a0d4-da23ea693920",
+      "webhookId": "6652e634-4c55-4d03-a3c5-9001ded77b63",
       "parameters": {
         "httpMethod": "POST",
-        "path": "new-booking",
+        "path": "booking-reminder",
         "options": {}
       }
     },
     {
-      "id": "137890c0-1b1d-4194-ae27-42b924a84fc6",
-      "name": "Call and wait for answer",
+      "id": "dba309cc-a9f9-4e72-a8a1-e11be7330941",
+      "name": "Call the guest",
       "type": "n8n-nodes-callhuman.callHuman",
       "typeVersion": 1,
       "position": [
         320,
         0
       ],
-      "webhookId": "dba309cc-a9f9-4e72-a8a1-e11be7330941",
+      "webhookId": "137890c0-1b1d-4194-ae27-42b924a84fc6",
       "parameters": {
         "operation": "callAndWait",
-        "phone": "={{ $json.body.phone }}",
-        "message": "=Hi {{ $json.body.name }}! This is La Plaza about your table tonight at {{ $json.body.time }}.",
         "language": "en",
+        "phone": "={{ $json.body.phone }}",
+        "message": "=Hi {{ $json.body.name }}, this is La Plaza. You have a table for {{ $json.body.guests }} tonight at {{ $json.body.time }}.",
         "options": {
           "option": [
             {
@@ -45,18 +45,18 @@
               "reply": "Done, your table is cancelled. Thank you for letting us know."
             },
             {
-              "label": "Other options",
+              "label": "Running late",
               "subOptions": {
                 "option": [
                   {
-                    "label": "Change the time",
-                    "id": "change_time",
-                    "reply": "We'll call you back to find another time."
+                    "label": "15 minutes",
+                    "id": "late_15",
+                    "reply": "No problem, we'll hold your table."
                   },
                   {
-                    "label": "Change the number of guests",
-                    "id": "change_guests",
-                    "reply": "We'll call you back to update it."
+                    "label": "30 minutes",
+                    "id": "late_30",
+                    "reply": "Thank you, we'll hold your table until then."
                   }
                 ]
               }
@@ -64,6 +64,7 @@
           ]
         },
         "additionalFields": {
+          "answerMode": "keypad_voice",
           "metadata": "={{ JSON.stringify({ booking_id: $json.body.booking_id }) }}"
         }
       }
@@ -71,87 +72,304 @@
     {
       "id": "e617f3c3-6e7d-4a22-aa59-7bf5876059ed",
       "name": "Mark as confirmed",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
       "position": [
-        700,
+        720,
         -360
       ],
-      "parameters": {}
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "booking_id": "={{ $json.metadata.booking_id }}",
+            "status": "Confirmed"
+          },
+          "matchingColumns": [
+            "booking_id"
+          ],
+          "schema": [
+            {
+              "id": "booking_id",
+              "displayName": "booking_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      }
     },
     {
       "id": "abc8390c-3068-46ef-aa5d-cb9fc7994237",
-      "name": "Free the table",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
+      "name": "Mark as cancelled",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
       "position": [
-        700,
+        720,
         -180
       ],
-      "parameters": {}
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "booking_id": "={{ $json.metadata.booking_id }}",
+            "status": "Cancelled"
+          },
+          "matchingColumns": [
+            "booking_id"
+          ],
+          "schema": [
+            {
+              "id": "booking_id",
+              "displayName": "booking_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      }
     },
     {
       "id": "23fc28f1-58f6-428e-a077-055648589dfa",
-      "name": "Call back: new time",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
+      "name": "Free the table",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
       "position": [
-        700,
-        0
+        980,
+        -180
       ],
-      "parameters": {}
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#floor",
+          "mode": "name"
+        },
+        "text": "=Table for {{ $('Booking reminder').item.json.body.guests }} at {{ $('Booking reminder').item.json.body.time }} is free tonight ({{ $('Booking reminder').item.json.body.name }} cancelled).",
+        "otherOptions": {}
+      }
     },
     {
       "id": "1220d3b1-dd9c-47d1-a603-232d75241cda",
-      "name": "Call back: guests",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
+      "name": "Note the delay",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
       "position": [
-        700,
-        180
+        720,
+        45
       ],
-      "parameters": {}
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "booking_id": "={{ $json.metadata.booking_id }}",
+            "status": "={{ 'Running late: ' + $json.option_label.toLowerCase() }}"
+          },
+          "matchingColumns": [
+            "booking_id"
+          ],
+          "schema": [
+            {
+              "id": "booking_id",
+              "displayName": "booking_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      }
     },
     {
       "id": "8371c637-ef93-482b-a89d-f3944fdd6812",
-      "name": "Send a reminder email",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
+      "name": "Tell the floor",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
       "position": [
-        700,
-        360
+        980,
+        45
       ],
-      "parameters": {}
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#floor",
+          "mode": "name"
+        },
+        "text": "={{ $('Booking reminder').item.json.body.name }} ({{ $('Booking reminder').item.json.body.time }}) is running late: {{ $('Call the guest').item.json.option_label.toLowerCase() }}.",
+        "otherOptions": {}
+      }
     },
     {
       "id": "2d58997b-767c-4cfc-a73a-96f417455eee",
+      "name": "Text the guest",
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        720,
+        270
+      ],
+      "parameters": {
+        "from": "",
+        "to": "={{ $('Booking reminder').item.json.body.phone }}",
+        "message": "=Hi {{ $('Booking reminder').item.json.body.name }}, we couldn't reach you about your table for {{ $('Booking reminder').item.json.body.guests }} tonight at {{ $('Booking reminder').item.json.body.time }}. Reply YES to keep it.",
+        "options": {}
+      }
+    },
+    {
+      "id": "04596e8a-3da6-4de2-ad01-77a29503d025",
+      "name": "Mark as unconfirmed",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        980,
+        270
+      ],
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "booking_id": "={{ $('Booking reminder').item.json.body.booking_id }}",
+            "status": "Unconfirmed"
+          },
+          "matchingColumns": [
+            "booking_id"
+          ],
+          "schema": [
+            {
+              "id": "booking_id",
+              "displayName": "booking_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ca1d8f28-fc13-4cd2-af29-29eec47f0cd7",
       "name": "How it works",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         -40,
-        -420
+        -460
       ],
       "parameters": {
-        "width": 520,
-        "height": 260,
-        "content": "## Reconfirm a booking\nPOST `{ \"phone\": \"+34600111222\", \"name\": \"Ana\", \"time\": \"8:30 pm\" }` to the webhook.\n\nThe guest answers by keypress or in their own words. Each answer continues down its own branch, also the ones inside **Other options**. Needs a plan with at least 4 answers per call. Replace the placeholder nodes with your booking system."
+        "width": 560,
+        "height": 300,
+        "content": "## Reconfirm a booking\nYour booking system POSTs each booking a few hours before:\n`{ \"booking_id\": \"bk_1042\", \"phone\": \"+34600111222\", \"name\": \"Ana\", \"guests\": 4, \"time\": \"9 pm\" }`\n\nThe guest answers by keypress or in their own words. Confirm, cancel and running late update the booking sheet; the floor hears about free tables and delays on Slack. If nobody answers after the retries, the guest gets a text. Needs a plan with at least 4 answers per call."
       }
     }
   ],
   "connections": {
-    "New booking": {
+    "Booking reminder": {
       "main": [
         [
           {
-            "node": "Call and wait for answer",
+            "node": "Call the guest",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Call and wait for answer": {
+    "Call the guest": {
       "main": [
         [
           {
@@ -162,28 +380,61 @@
         ],
         [
           {
+            "node": "Mark as cancelled",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Note the delay",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Note the delay",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Text the guest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark as cancelled": {
+      "main": [
+        [
+          {
             "node": "Free the table",
             "type": "main",
             "index": 0
           }
-        ],
+        ]
+      ]
+    },
+    "Note the delay": {
+      "main": [
         [
           {
-            "node": "Call back: new time",
+            "node": "Tell the floor",
             "type": "main",
             "index": 0
           }
-        ],
+        ]
+      ]
+    },
+    "Text the guest": {
+      "main": [
         [
           {
-            "node": "Call back: guests",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Send a reminder email",
+            "node": "Mark as unconfirmed",
             "type": "main",
             "index": 0
           }

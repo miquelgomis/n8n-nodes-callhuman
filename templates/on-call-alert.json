@@ -2,7 +2,7 @@
   "name": "CallHuman · On-call alert with escalation",
   "nodes": [
     {
-      "id": "6a4aa23f-224e-40f3-a5fd-a1c122ce7ecc",
+      "id": "b77b57de-48f8-4dc6-a999-5808497d5231",
       "name": "Alert",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -10,7 +10,7 @@
         0,
         0
       ],
-      "webhookId": "e7fa084e-8e50-44bb-aef1-6b0af78a9b1f",
+      "webhookId": "da5fd41b-fcd1-4dfb-aa6f-95eaa4d2beab",
       "parameters": {
         "httpMethod": "POST",
         "path": "on-call-alert",
@@ -18,7 +18,7 @@
       }
     },
     {
-      "id": "930efc96-e73a-414c-af79-db332be6e4a9",
+      "id": "541b5316-ed7b-4f07-a8db-1f9e37135e6c",
       "name": "Call the on-call person",
       "type": "n8n-nodes-callhuman.callHuman",
       "typeVersion": 1,
@@ -26,12 +26,12 @@
         320,
         0
       ],
-      "webhookId": "c9c72890-25ca-44c7-a2fe-c8ee04219398",
+      "webhookId": "e6850996-d481-4d26-ac56-9cc54d5deac0",
       "parameters": {
         "operation": "callAndWait",
+        "language": "en",
         "phone": "={{ $json.body.phone }}",
         "message": "=Production alert: {{ $json.body.summary }}.",
-        "language": "en",
         "options": {
           "option": [
             {
@@ -52,37 +52,46 @@
       }
     },
     {
-      "id": "a74223b0-897d-464a-a3e0-1747ff723968",
-      "name": "Acknowledge the incident",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
+      "id": "d8346e43-ae43-44a2-ab1f-d27f9e6583bc",
+      "name": "Post: on-call is on it",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
       "position": [
-        700,
-        -180
+        720,
+        -200
       ],
-      "parameters": {}
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#incidents",
+          "mode": "name"
+        },
+        "text": "=:white_check_mark: On-call is on it: {{ $('Alert').item.json.body.summary }}",
+        "otherOptions": {}
+      }
     },
     {
-      "id": "e6850996-d481-4d26-ac56-9cc54d5deac0",
+      "id": "6a4aa23f-224e-40f3-a5fd-a1c122ce7ecc",
       "name": "Call the backup",
       "type": "n8n-nodes-callhuman.callHuman",
       "typeVersion": 1,
       "position": [
-        700,
-        180
+        720,
+        100
       ],
-      "webhookId": "541b5316-ed7b-4f07-a8db-1f9e37135e6c",
+      "webhookId": "01b1acec-156e-4c60-ab58-db2a1cd36a58",
       "parameters": {
         "operation": "callAndWait",
+        "language": "en",
         "phone": "={{ $('Alert').item.json.body.backup_phone }}",
         "message": "=Production alert, escalated to you: {{ $('Alert').item.json.body.summary }}.",
-        "language": "en",
         "options": {
           "option": [
             {
               "label": "I'm on it",
               "id": "on_it",
-              "reply": "Thanks."
+              "reply": "Thanks. We'll tell the team."
             }
           ]
         },
@@ -93,40 +102,58 @@
       }
     },
     {
-      "id": "d8346e43-ae43-44a2-ab1f-d27f9e6583bc",
-      "name": "Backup is on it",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
+      "id": "e7fa084e-8e50-44bb-aef1-6b0af78a9b1f",
+      "name": "Post: backup is on it",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
       "position": [
-        1040,
-        100
+        1100,
+        0
       ],
-      "parameters": {}
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#incidents",
+          "mode": "name"
+        },
+        "text": "=:white_check_mark: Backup is on it: {{ $('Alert').item.json.body.summary }}",
+        "otherOptions": {}
+      }
     },
     {
-      "id": "01b1acec-156e-4c60-ab58-db2a1cd36a58",
-      "name": "Nobody answered",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
+      "id": "930efc96-e73a-414c-af79-db332be6e4a9",
+      "name": "Page the whole team",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
       "position": [
-        1040,
-        280
+        1100,
+        200
       ],
-      "parameters": {}
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#incidents",
+          "mode": "name"
+        },
+        "text": "=<!channel> Nobody acknowledged: {{ $('Alert').item.json.body.summary }}",
+        "otherOptions": {}
+      }
     },
     {
-      "id": "4d48ff0a-9b76-4816-ad95-c9343972ef06",
+      "id": "c9c72890-25ca-44c7-a2fe-c8ee04219398",
       "name": "How it works",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         -40,
-        -420
+        -440
       ],
       "parameters": {
-        "width": 520,
+        "width": 560,
         "height": 260,
-        "content": "## On-call alert\nPOST `{ \"phone\": \"+34600111222\", \"backup_phone\": \"+34600333444\", \"summary\": \"Checkout is down\" }`.\n\nRetries 3 times, 1 minute apart. If they say \"escalate\" or don't answer, the backup is called."
+        "content": "## On-call alert\nPOST `{ \"phone\": \"+34600111222\", \"backup_phone\": \"+34600333444\", \"summary\": \"Checkout is down\" }` from your monitoring.\n\nRetries 3 times, 1 minute apart. If they say \"escalate\" or don't answer, the backup is called. If nobody acknowledges, the whole channel is paged."
       }
     }
   ],
@@ -146,7 +173,7 @@
       "main": [
         [
           {
-            "node": "Acknowledge the incident",
+            "node": "Post: on-call is on it",
             "type": "main",
             "index": 0
           }
@@ -171,14 +198,14 @@
       "main": [
         [
           {
-            "node": "Backup is on it",
+            "node": "Post: backup is on it",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Nobody answered",
+            "node": "Page the whole team",
             "type": "main",
             "index": 0
           }

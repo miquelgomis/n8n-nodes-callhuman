@@ -41,7 +41,7 @@ You need an active CallHuman plan and a phone number to place calls.
 Each branch receives the result:
 
 ```json
-{ "id": "call_x9f2k", "status": "answered", "option_id": "change_time", "option_label": "Change time", "answer_method": "voice", "answer_transcript": "I need to change the time", "metadata": { "booking_id": "bk_1042" } }
+{ "id": "call_x9f2k", "status": "answered", "option_id": "late_15", "option_label": "15 minutes", "answer_method": "voice", "answer_transcript": "we're running about fifteen minutes late", "metadata": { "booking_id": "bk_1042" } }
 ```
 
 ### Cancel a call
@@ -56,10 +56,10 @@ Import from **Workflows → Import from file / URL**:
 
 | Template | What it does |
 |---|---|
-| [Reconfirm a booking](https://www.callhuman.es/n8n/templates/reconfirm-booking.json) | Confirm, cancel, or a submenu to change time or guests |
-| [Read a verification code](https://www.callhuman.es/n8n/templates/voice-otp.json) | One-way message, no retries; falls back to SMS |
-| [Approve by phone](https://www.callhuman.es/n8n/templates/approval.json) | Approve or reject a payment by voice or keypress |
-| [On-call alert with escalation](https://www.callhuman.es/n8n/templates/on-call-alert.json) | Fast retries, then the backup person |
+| [Reconfirm a booking](https://www.callhuman.es/n8n/templates/reconfirm-booking.json) | Confirm, cancel or running late; updates the booking sheet, tells the floor on Slack and texts the guest if nobody answers |
+| [Read a verification code](https://www.callhuman.es/n8n/templates/voice-otp.json) | One-way message, no retries, code never stored; falls back to SMS |
+| [Approve by phone](https://www.callhuman.es/n8n/templates/approval.json) | Payments over 1,000 € need a yes by phone; logs who approved and when, and expires with no answer |
+| [On-call alert with escalation](https://www.callhuman.es/n8n/templates/on-call-alert.json) | Fast retries, then the backup person, then the whole Slack channel |
 
 ## Requirements
 
