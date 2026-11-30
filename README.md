@@ -6,6 +6,8 @@ Call a person from an n8n workflow, read them a message, and **continue down a d
 
 No webhooks, Wait or Switch nodes to set up: the node places the call, pauses the execution while the phone rings, and resumes it down the branch of the option the person chose.
 
+**Hear what a call sounds like:** a booking confirmation answered [by voice](https://www.callhuman.es/demo) or [by keypress](https://www.callhuman.es/demo?mode=keypad), in English or [Spanish](https://www.callhuman.es/demo?lang=es), and a [verification code](https://www.callhuman.es/demo?example=otp). Recorded with the same voice and words as a real call.
+
 [CallHuman](https://www.callhuman.es) is an API for **transactional calls**: booking confirmations, approvals, verification codes and on-call alerts. Every call comes from a real phone number (your own dedicated number on higher plans, or CallHuman’s regional EU/US shared numbers on entry plans).
 
 ## Install
@@ -68,7 +70,7 @@ Import from **Workflows → Import from file / URL**:
 
 ## Links
 
-- [n8n guide](https://www.callhuman.es/docs/n8n) · [Redacting sensitive data](https://www.callhuman.es/docs/redacting-sensitive-data) · [Phone numbers & countries](https://www.callhuman.es/docs/phone-numbers) · [Languages](https://www.callhuman.es/docs/languages) · [API reference](https://www.callhuman.es/docs/api-reference) · [Allowed calls](https://www.callhuman.es/docs/allowed-use)
+- [Demo: hear a call](https://www.callhuman.es/demo) · [n8n guide](https://www.callhuman.es/docs/n8n) · [Redacting sensitive data](https://www.callhuman.es/docs/redacting-sensitive-data) · [Phone numbers & countries](https://www.callhuman.es/docs/phone-numbers) · [Languages](https://www.callhuman.es/docs/languages) · [API reference](https://www.callhuman.es/docs/api-reference) · [Allowed calls](https://www.callhuman.es/docs/allowed-use)
 - Support: hello@callhuman.es
 
 ## License
